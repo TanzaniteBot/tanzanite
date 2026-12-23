@@ -283,6 +283,9 @@ export class TanzaniteClient<
 			intents: Object.keys(GatewayIntentBits)
 				.filter((k) => !isStringifiedInt(k))
 				.map((i) => GatewayIntentBits[i as GatewayIntentsString])
+				.filter(
+					(b) => ![GatewayIntentBits.MessageContent, GatewayIntentBits.GuildPresences, GatewayIntentBits.GuildMembers].includes(b)
+				)
 				.reduce((acc, p) => acc | p, 0),
 			partials: partials.map((k) => Partials[k]),
 			presence: {
