@@ -15,6 +15,7 @@ import { humanizeDuration as humanizeDurationMod } from '@tanzanite/humanize-dur
 import {
 	ActionRowBuilder,
 	ComponentType,
+	DiscordAPIError,
 	Constants as DiscordConstants,
 	EmbedBuilder,
 	Message,
@@ -23,6 +24,7 @@ import {
 	OAuth2Scopes,
 	PermissionFlagsBits,
 	PermissionsBitField,
+	RESTJSONErrorCodes,
 	TextInputBuilder,
 	type APIEmbed,
 	type APIMessage,
@@ -769,3 +771,7 @@ export function idFromToken(token: string): string {
 }
 
 export function assertType<T>(value: unknown): asserts value is T {}
+
+export function isDiscordApiCode(error: unknown, code: RESTJSONErrorCodes) {
+	return error instanceof DiscordAPIError && error.code == code;
+}

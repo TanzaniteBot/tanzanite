@@ -73,8 +73,8 @@ export default class WarnCommand extends BotCommand {
 		assert(message.inGuild());
 		assert(message.member);
 
-		const member = message.guild.members.cache.get(args.user.id);
-		if (!member) return message.util.reply(`${emojis.error} I cannot warn users that are not in the server.`);
+		const member = await this.client.utils.getMember(message.guild, args.user.id);
+		if (member == null) return message.util.reply(`${emojis.error} I cannot warn users that are not in the server.`);
 		const useForce = args.force && message.author.isOwner();
 		const canModerateResponse = await Moderation.permissionCheck(message.member, member, Moderation.Action.Warn, true, useForce);
 

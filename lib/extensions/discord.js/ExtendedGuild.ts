@@ -10,17 +10,17 @@ import {
 } from '#lib/common/Moderation.js';
 import { AllowedMentions } from '#lib/utils/AllowedMentions.js';
 import { TanzaniteEvent, colors, emojis } from '#lib/utils/Constants.js';
-import { addOrRemoveFromArray, format } from '#lib/utils/Utils.js';
+import { addOrRemoveFromArray, format, isDiscordApiCode } from '#lib/utils/Utils.js';
 import { Guild as GuildDB, ModLogType, StickyRole, type GuildFeatures, type GuildLogType, type GuildModel } from '#models';
 import {
 	AttachmentBuilder,
 	ChannelType,
 	Collection,
-	DiscordAPIError,
 	Guild,
 	Message,
 	MessageType,
 	PermissionFlagsBits,
+	RESTJSONErrorCodes,
 	SnowflakeUtil,
 	ThreadChannel,
 	type APIEmbed,
@@ -456,8 +456,8 @@ export class ExtendedGuild extends Guild implements Extension {
 
 			const unbanSuccess = await this.bans
 				.remove(user, `${moderator.tag} | ${options.reason ?? 'No reason provided.'}`)
-				.catch((e: DiscordAPIError) => {
-					if (e?.code === 'UNKNOWN_BAN') {
+				.catch((e) => {
+					if (isDiscordApiCode(e, RESTJSONErrorCodes.UnknownBan)) {
 						notBanned = true;
 						return true;
 					} else return false;

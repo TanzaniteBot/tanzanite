@@ -5,10 +5,12 @@ import type { CommandMessage } from '#lib/extensions/discord-akairo/BotCommand.j
 import type { SlashMessage } from '#lib/extensions/discord-akairo/SlashMessage.js';
 import { Global, Shared } from '#models';
 import {
+	Guild,
 	GuildEmoji,
 	GuildMember,
 	Message,
 	PartialGroupDMChannel,
+	RESTJSONErrorCodes,
 	Routes,
 	ThreadMember,
 	User,
@@ -27,7 +29,7 @@ import { camelCase } from 'lodash-es';
 import assert from 'node:assert/strict';
 import { emojis, pronounMapping, regex, type Pronoun, type PronounCode } from './Constants.js';
 import { generateErrorEmbed } from './ErrorHandler.js';
-import { addOrRemoveFromArray, formatError, inspect } from './Utils.js';
+import { addOrRemoveFromArray, formatError, inspect, isDiscordApiCode } from './Utils.js';
 
 export type NonCachedUserResolvable = UserResolvable | PartialUser;
 
@@ -489,6 +491,16 @@ export class BotClientUtils {
 			const emoji = guild.emojis.cache.get(id);
 			if (emoji) return emoji;
 		}
+	}
+
+	public async getMember(guild: Guild, id: Snowflake): Promise<GuildMember | null> {
+		const cached = guild.members.cache.get(id);
+		if (cached != null) return cached;
+
+		return await guild.members.fetch({ user: id }).catch((e) => {
+			if (isDiscordApiCode(e, RESTJSONErrorCodes.UnknownMember)) return null;
+			throw e;
+		});
 	}
 }
 

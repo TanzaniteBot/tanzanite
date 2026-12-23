@@ -47,6 +47,10 @@ export default class WhoHasRoleCommand extends BotCommand {
 			[K in `role${NumberRange}`]: OptArgType<'role'>;
 		}
 	) {
+		if (this.client.options.intents.missing('GuildMembers')) {
+			return await message.util.reply(`${emojis.error} Internal Error, command unavailable without \`GuildMembers\`'s intent.`);
+		}
+
 		assert(message.inGuild());
 		if (message.util.isSlash) await (message.interaction as CommandInteraction).deferReply();
 

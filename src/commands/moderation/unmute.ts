@@ -1,6 +1,7 @@
 import {
 	AllowedMentions,
 	Moderation,
+	emojis,
 	formatUnmuteResponse,
 	parseEvidence,
 	type ArgType,
@@ -73,7 +74,10 @@ export default class UnmuteCommand extends BotCommand {
 		assert(message.inGuild());
 		assert(message.member);
 
-		const member = message.guild.members.cache.get(args.user.id)!;
+		const member = await this.client.utils.getMember(message.guild, args.user.id);
+		if (member == null) {
+			return await message.util.reply(`${emojis.error} Cannot find member?`);
+		}
 
 		const useForce = args.force && message.author.isOwner();
 		const canModerateResponse = await Moderation.permissionCheck(

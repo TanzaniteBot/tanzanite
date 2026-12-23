@@ -30,7 +30,7 @@ export default class RemoveExpiredPunishmentsTask extends BotTask {
 
 			// eslint-disable-next-line @typescript-eslint/no-misused-promises
 			setTimeout(async () => {
-				const member = guild.members.cache.get(entry.user);
+				const member = await this.client.utils.getMember(guild, entry.user);
 				const user = await this.client.utils.resolveNonCachedUser(entry.user);
 				assert(guild);
 

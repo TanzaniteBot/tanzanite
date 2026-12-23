@@ -571,12 +571,15 @@ export class TanzaniteClient<
 	 */
 	public async start() {
 		this.intercept('clientReady', async (arg, done) => {
-			const promises = this.guilds.cache
-				.filter((g) => g.large)
-				.map((guild) => {
-					return guild.members.fetch();
-				});
-			await Promise.all(promises);
+			if (this.options.intents.has(GatewayIntentBits.GuildMembers)) {
+				const promises = this.guilds.cache
+					.filter((g) => g.large)
+					.map((guild) => {
+						return guild.members.fetch();
+					});
+				await Promise.all(promises);
+				await this.console.warn('clientReadyIntercept', 'Degraded, no GuildMembers intent...');
+			}
 			this.customReady = true;
 			this.taskHandler.startAll();
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call

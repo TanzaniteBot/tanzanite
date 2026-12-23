@@ -358,7 +358,7 @@ export class HighlightManager {
 					break presence;
 				}
 
-				const member = message.guild.members.cache.get(user);
+				const member = await this.client.utils.getMember(message.guild, user);
 				if (!member) {
 					this.client.console.debug(`No member found for ${user} in ${message.guild.name}`);
 					break presence;

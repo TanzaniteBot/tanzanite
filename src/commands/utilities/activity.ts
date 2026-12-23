@@ -1,6 +1,7 @@
 import {
 	BotCommand,
 	emojis,
+	isDiscordApiCode,
 	regex,
 	type ArgType,
 	type BotArgumentTypeCaster,
@@ -11,6 +12,7 @@ import type { ArgumentGeneratorReturn, ArgumentTypeCaster } from '@tanzanite/dis
 import {
 	ApplicationCommandOptionType,
 	ChannelType,
+	RESTJSONErrorCodes,
 	Routes,
 	type DiscordAPIError,
 	type RESTPostAPIChannelInviteResult,
@@ -192,7 +194,7 @@ export default class ActivityCommand extends BotCommand {
 				}
 			}) as Promise<RESTPostAPIChannelInviteResult>
 		).catch((e: Error | DiscordAPIError) => {
-			if ((e as DiscordAPIError)?.code === 50013) {
+			if (isDiscordApiCode(e, RESTJSONErrorCodes.MissingPermissions)) {
 				response = `${emojis.error} I am missing permissions to make an invite in that channel.`;
 				return;
 			} else response = `${emojis.error} An error occurred while generating your invite: ${e?.message ?? e}`;

@@ -61,9 +61,8 @@ export default class AppealListener extends BotListener {
 		embed.addFields(await generateGeneralInfoField(user, '» User Information'));
 
 		member: {
-			if (!message.guild.members.cache.has(user.id)) break member;
-
-			const member = message.guild.members.cache.get(user.id)!;
+			const member = await this.client.utils.getMember(message.guild, user.id);
+			if (member == null) break member;
 
 			const memberFields = [generateServerInfoField(member), generateRolesField(member)].filter((f) => f != null);
 
