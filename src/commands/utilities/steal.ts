@@ -106,6 +106,11 @@ export default class StealCommand extends BotCommand {
 							: undefined;
 
 		if (image == null) return await message.util.reply(`${emojis.error} You must provide an emoji to steal.`);
+		if (!this.#fromDiscordCdn(image)) {
+			return await message.util.reply(
+				`${emojis.error} Only links pointing to Discord's CDN are accepted. Try attach the image instead.`
+			);
+		}
 
 		const emojiName =
 			(args.name ?? args.emoji instanceof URL)
@@ -153,5 +158,12 @@ export default class StealCommand extends BotCommand {
 		} else {
 			return await message.util.reply(`${emojis.error} The was an error stealing that emoji: ${format.input(res.message)}.`);
 		}
+	}
+
+	static discordCdnHosts = new Set(['cdn.discordapp.com', 'media.discordapp.net']);
+	#fromDiscordCdn(url: string): boolean {
+		if (!URL.canParse(url)) return false;
+		const { protocol, hostname } = new URL(url);
+		return protocol === 'https:' && StealCommand.discordCdnHosts.has(hostname);
 	}
 }
